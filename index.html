@@ -31,7 +31,7 @@
         <div class="text-center mb-6">
           <img
             id="logo-sekolah"
-            src="https://drive.google.com/thumbnail?id=1kn79sULmKHMYrpralt4sYopKFUaYn3jm&sz=w1000"
+            src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_Tut_Wuri_Handayani.png/240px-Logo_Tut_Wuri_Handayani.png"
             alt="Logo Sekolah"
             class="w-16 h-16 mx-auto mb-3 object-contain"
           />
@@ -372,6 +372,7 @@
       let sensorFocusInterval = null;
       let ukuranLayarAwal = { width: 0, height: 0 };
       let waktuMulaiSensor = 0;
+      let wakeLockSentinel = null;
 
       function tampilkanNotifInline(elementId, pesanHtml) {
         const box = document.getElementById(elementId);
@@ -385,6 +386,28 @@
         if (!box) return;
         box.innerHTML = "";
         box.classList.add("hidden");
+      }
+
+      // =========================================================================
+      // FUNGSI SCREEN WAKE LOCK (MENJAGA LAYAR TETAP ON DI ANDROID & SAFARI iOS)
+      // =========================================================================
+      async function aktifkanAntiSleepLayar() {
+        try {
+          if ("wakeLock" in navigator) {
+            wakeLockSentinel = await navigator.wakeLock.request("screen");
+          }
+        } catch (err) {
+          console.warn("Wake Lock tidak aktif:", err.message);
+        }
+      }
+
+      async function matikanAntiSleepLayar() {
+        try {
+          if (wakeLockSentinel !== null) {
+            await wakeLockSentinel.release();
+            wakeLockSentinel = null;
+          }
+        } catch (err) {}
       }
 
       function aktifkanLayarPenuh() {
@@ -568,8 +591,10 @@
         document.getElementById("halaman-ujian").classList.remove("hidden");
         document.getElementById("halaman-ujian").classList.add("flex");
 
-        // Aktifkan fullscreen & rekam ukuran layar awal untuk deteksi split-screen
+        // Aktifkan fullscreen, Wake Lock (anti-sleep layar), & rekam ukuran layar awal
         aktifkanLayarPenuh();
+        aktifkanAntiSleepLayar();
+
         ujianSedangBerlangsung = true;
         sedangProsesSelesai = false;
         pelanggaranTercatat = false;
@@ -651,10 +676,16 @@
         }
       }
 
-      // A. Deteksi pindah tab / minimize (Visibility API)
+      // A. Deteksi pindah tab / minimize & minta ulang Wake Lock jika kembali visible
       document.addEventListener("visibilitychange", () => {
         if (document.hidden && bolehProsesSensor()) {
           prosesPelanggaran("Berpindah tab atau keluar dari halaman ujian");
+        } else if (
+          document.visibilityState === "visible" &&
+          ujianSedangBerlangsung &&
+          !pelanggaranTercatat
+        ) {
+          aktifkanAntiSleepLayar();
         }
       });
 
@@ -761,6 +792,7 @@
 
         hentikanSensorPengawasan();
         clearInterval(timerInterval);
+        matikanAntiSleepLayar();
 
         const elAlasan = document.getElementById("alasan-pelanggaran-layar");
         if (elAlasan) elAlasan.textContent = keterangan;
@@ -818,6 +850,7 @@
         hentikanSensorPengawasan();
         clearInterval(timerInterval);
         keluarLayarPenuh();
+        matikanAntiSleepLayar();
 
         const btnProses = document.getElementById("btn-proses-submit");
         const btnBatal = document.getElementById("btn-batal-submit");
@@ -842,6 +875,7 @@
           sedangProsesSelesai = false;
           ujianSedangBerlangsung = true;
           mulaiSensorPengawasan();
+          aktifkanAntiSleepLayar();
           if (btnProses) {
             btnProses.disabled = false;
             btnProses.textContent = "Ya, Sudah Submit";
@@ -858,6 +892,7 @@
           sedangProsesSelesai = false;
           ujianSedangBerlangsung = true;
           mulaiSensorPengawasan();
+          aktifkanAntiSleepLayar();
           if (btnProses) {
             btnProses.disabled = false;
             btnProses.textContent = "Ya, Sudah Submit";
