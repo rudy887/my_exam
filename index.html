@@ -107,6 +107,68 @@
   </head>
 
   <body>
-    haloo
+    <div class="container" id="loadingPage">
+      <div class="icon">🌐</div>
+      <h2>Memeriksa Koneksi</h2>
+      <p>Mohon tunggu, sistem sedang memeriksa koneksi internet Anda.</p>
+      <div class="loading"></div>
+    </div>
+
+    <div class="container" id="errorPage">
+      <div class="icon">⚠️</div>
+      <h2 class="error">Koneksi Gagal!</h2>
+      <p>
+        Sistem tidak dapat terhubung ke internet. Silakan periksa koneksi Anda
+        dan coba kembali.
+      </p>
+
+      <div class="code">ERROR 503 - NETWORK UNAVAILABLE</div>
+
+      <br />
+      <button onclick="checkConnection()">Coba Lagi</button>
+    </div>
+
+    <script>
+      // URL tujuan disimpan di dalam JavaScript
+      const destinationURL =
+        "https://forgot-breath-itunes-mac.trycloudflare.com/cst/ujian.html";
+
+      // Memeriksa koneksi internet
+      async function checkConnection() {
+        document.getElementById("loadingPage").style.display = "block";
+        document.getElementById("errorPage").style.display = "none";
+
+        try {
+          // Pemeriksaan koneksi ke server internet
+          const controller = new AbortController();
+
+          const timeout = setTimeout(() => {
+            controller.abort();
+          }, 10000);
+
+          const response = await fetch(
+            "https://www.google.com/generate_204?t=" + Date.now(),
+            {
+              method: "GET",
+              mode: "no-cors",
+              cache: "no-store",
+              signal: controller.signal,
+            },
+          );
+
+          clearTimeout(timeout);
+
+          // Jika request berhasil dikirim, lanjutkan
+          window.location.replace(destinationURL);
+        } catch (error) {
+          // Jika tidak ada koneksi atau request gagal
+          document.getElementById("loadingPage").style.display = "none";
+          document.getElementById("errorPage").style.display = "block";
+        }
+      }
+
+      // Jalankan otomatis saat halaman dibuka
+      window.addEventListener("load", checkConnection);
+    </script>
   </body>
 </html>
