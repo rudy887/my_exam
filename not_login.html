@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monitoring Ujian - SMPN 13 Kendari</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  </head>
+  <body class="bg-[#eef2f6] text-slate-800 font-sans min-h-screen">
+    <!-- Header -->
+    <header class="bg-[#3867b8] text-white shadow-md sticky top-0 z-30">
+      <div
+        class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3"
+      >
+        <div>
+          <h1 class="text-base md:text-lg font-extrabold tracking-tight">
+            MONITORING PESERTA CAT - SMPN 13 KENDARI
+          </h1>
+          <p class="text-xs text-blue-100">
+            Pemantauan Kehadiran, Progres, dan Pelanggaran Real-Time
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <span
+            id="status-sync"
+            class="text-[11px] bg-white/15 px-3 py-1.5 rounded-lg font-medium"
+          >
+            Memuat data...
+          </span>
+          <button
+            type="button"
+            onclick="muatDataMonitoring()"
+            class="bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-lg shadow transition"
+          >
+            Refresh Sekarang
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+      <!-- Kartu Statistik Ringkasan -->
+      <section class="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div
+          onclick="setFilterStatus('SEMUA')"
+          class="cursor-pointer bg-white p-4 rounded-xl shadow-sm border border-slate-200 hover:border-blue-400 transition"
+        >
+          <div class="text-xs font-semibold text-slate-500">
+            Total Terdaftar
+          </div>
+          <div
+            id="stat-total"
+            class="text-2xl font-extrabold text-slate-900 mt-1"
+          >
+            0
+          </div>
+        </div>
+
+        <div
+          onclick="setFilterStatus('BELUM_MASUK')"
+          class="cursor-pointer bg-amber-50 p-4 rounded-xl shadow-sm border border-amber-200 hover:border-amber-400 transition"
+        >
+          <div class="text-xs font-bold text-amber-800">Belum Masuk</div>
+          <div
+            id="stat-belum"
+            class="text-2xl font-extrabold text-amber-700 mt-1"
+          >
+            0
+          </div>
+        </div>
+
+        <div
+          onclick="setFilterStatus('SEDANG_UJIAN')"
+          class="cursor-pointer bg-blue-50 p-4 rounded-xl shadow-sm border border-blue-200 hover:border-blue-400 transition"
+        >
+          <div class="text-xs font-bold text-blue-800">Sedang Ujian</div>
+          <div
+            id="stat-sedang"
+            class="text-2xl font-extrabold text-blue-700 mt-1"
+          >
+            0
+          </div>
+        </div>
+
+        <div
+          onclick="setFilterStatus('SELESAI')"
+          class="cursor-pointer bg-emerald-50 p-4 rounded-xl shadow-sm border border-emerald-200 hover:border-emerald-400 transition"
+        >
+          <div class="text-xs font-bold text-emerald-800">Sudah Selesai</div>
+          <div
+            id="stat-selesai"
+            class="text-2xl font-extrabold text-emerald-700 mt-1"
+          >
+            0
+          </div>
+        </div>
+
+        <div
+          onclick="setFilterStatus('PELANGGARAN')"
+          class="cursor-pointer bg-red-50 p-4 rounded-xl shadow-sm border border-red-200 hover:border-red-400 transition col-span-2 md:col-span-1"
+        >
+          <div class="text-xs font-bold text-red-800">Pelanggaran</div>
+          <div
+            id="stat-pelanggaran"
+            class="text-2xl font-extrabold text-red-600 mt-1"
+          >
+            0
+          </div>
+        </div>
+      </section>
+
+      <!-- Filter & Pencarian -->
+      <section
+        class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between"
+      >
+        <div class="flex flex-wrap gap-2">
+          <select
+            id="filter-status"
+            onchange="renderTabel()"
+            class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="BELUM_MASUK" selected>
+              Tampilkan: Belum Masuk Ujian
+            </option>
+            <option value="SEMUA">Tampilkan: Semua Peserta</option>
+            <option value="SEDANG_UJIAN">Tampilkan: Sedang Mengerjakan</option>
+            <option value="SELESAI">Tampilkan: Sudah Selesai</option>
+            <option value="PELANGGARAN">
+              Tampilkan: Pelanggaran (Terkunci)
+            </option>
+          </select>
+
+          <select
+            id="filter-kelas"
+            onchange="renderTabel()"
+            class="px-3 py-2 border border-slate-300 rounded-lg text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="SEMUA">Semua Kelas</option>
+          </select>
+        </div>
+
+        <div class="w-full md:w-72">
+          <input
+            type="text"
+            id="input-cari"
+            oninput="renderTabel()"
+            placeholder="Cari Nomor Ujian atau Nama..."
+            class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+      </section>
+
+      <!-- Tabel Daftar Peserta -->
+      <section
+        class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden"
+      >
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr
+                class="bg-slate-100 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-600"
+              >
+                <th class="py-3 px-4 font-bold">No</th>
+                <th class="py-3 px-4 font-bold">Nomor Ujian</th>
+                <th class="py-3 px-4 font-bold">Nama Peserta</th>
+                <th class="py-3 px-4 font-bold">Kelas</th>
+                <th class="py-3 px-4 font-bold">Status</th>
+                <th class="py-3 px-4 font-bold">Waktu Masuk / Ket.</th>
+                <th class="py-3 px-4 font-bold text-right">Aksi Pengawas</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-peserta" class="divide-y divide-slate-100 text-xs">
+              <tr>
+                <td colspan="7" class="py-8 text-center text-slate-400">
+                  Memuat data peserta...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+    <script>
+      // =========================================================================
+      // 1. KONFIGURASI SUPABASE
+      // =========================================================================
+      const SUPABASE_URL = "https://rjcxitxlfjqhvllonkwj.supabase.co";
+      const SUPABASE_KEY = "sb_publishable_kJlgr6c_l7V-dnEdYZ8r7A_kuurmKe-";
+
+      const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      let daftarGabungan = [];
+      let autoRefreshTimer = null;
+
+      // =========================================================================
+      // 2. TARIK & GABUNGKAN DATA STUDENT, KONFIRMASI_MASUK, & LOG_PELANGGARAN
+      // =========================================================================
+      async function muatDataMonitoring() {
+        const elSync = document.getElementById("status-sync");
+        elSync.textContent = "Menyinkronkan...";
+
+        const [resStudent, resKonfirmasi, resPelanggaran] = await Promise.all([
+          db
+            .from("student")
+            .select("nomor_ujian, nama, kelas")
+            .order("kelas", { ascending: true })
+            .order("nama", { ascending: true }),
+          db
+            .from("konfirmasi_masuk")
+            .select(
+              "nomor_ujian, status_masuk, status_keluar, waktu_masuk, waktu_keluar",
+            ),
+          db.from("log_pelanggaran").select("nomor_ujian, status_pelanggaran"),
+        ]);
+
+        if (resStudent.error || resKonfirmasi.error) {
+          elSync.textContent = "Gagal memuat data!";
+          console.error(resStudent.error || resKonfirmasi.error);
+          return;
+        }
+
+        const listStudent = resStudent.data || [];
+        const listKonfirmasi = resKonfirmasi.data || [];
+        const listPelanggaran = resPelanggaran.data || [];
+
+        // Petakan konfirmasi_masuk & log_pelanggaran berdasarkan nomor_ujian (uppercase)
+        const mapKonfirmasi = new Map();
+        listKonfirmasi.forEach((item) => {
+          if (item.nomor_ujian) {
+            mapKonfirmasi.set(
+              item.nomor_ujian.toString().trim().toUpperCase(),
+              item,
+            );
+          }
+        });
+
+        const mapPelanggaran = new Map();
+        listPelanggaran.forEach((item) => {
+          if (item.nomor_ujian) {
+            mapPelanggaran.set(
+              item.nomor_ujian.toString().trim().toUpperCase(),
+              item.status_pelanggaran,
+            );
+          }
+        });
+
+        const setKelas = new Set();
+        let hitungBelum = 0;
+        let hitungSedang = 0;
+        let hitungSelesai = 0;
+        let hitungPelanggaran = 0;
+
+        daftarGabungan = listStudent.map((s) => {
+          const nomor = (s.nomor_ujian || "").toString().trim();
+          const key = nomor.toUpperCase();
+          const nama = (s.nama || "-").toString().trim();
+          const kelas = (s.kelas || "-").toString().trim();
+
+          if (kelas && kelas !== "-") setKelas.add(kelas);
+
+          const konf = mapKonfirmasi.get(key);
+          const ketPelanggaran = mapPelanggaran.get(key) || "";
+
+          let kategori = "BELUM_MASUK";
+          let labelStatus = "Belum Masuk";
+          let keterangan = "Belum login ke sistem";
+
+          if (konf) {
+            const stMasuk = (konf.status_masuk || "").trim();
+            const stKeluar = (konf.status_keluar || "").trim();
+            const waktuMasukStr = konf.waktu_masuk
+              ? new Date(konf.waktu_masuk).toLocaleTimeString("id-ID", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : "-";
+
+            if (stKeluar === "Pelanggaran") {
+              kategori = "PELANGGARAN";
+              labelStatus = "Pelanggaran";
+              keterangan = ketPelanggaran || "Keluar aplikasi saat ujian";
+              hitungPelanggaran++;
+            } else if (
+              stMasuk === "Ujian Selesai" ||
+              stMasuk === "Sudah Selesai" ||
+              stMasuk === "Selesai" ||
+              stKeluar === "Sudah Keluar" ||
+              stKeluar === "Sudah Selesai" ||
+              stKeluar === "Ujian Selesai"
+            ) {
+              kategori = "SELESAI";
+              labelStatus = "Ujian Selesai";
+              keterangan = `Masuk ${waktuMasukStr} • Selesai`;
+              hitungSelesai++;
+            } else {
+              kategori = "SEDANG_UJIAN";
+              labelStatus = "Sedang Mengerjakan";
+              keterangan = `Masuk pukul ${waktuMasukStr}`;
+              hitungSedang++;
+            }
+          } else {
+            hitungBelum++;
+          }
+
+          return {
+            nomor_ujian: nomor,
+            nama,
+            kelas,
+            kategori,
+            labelStatus,
+            keterangan,
+          };
+        });
+
+        // Perbarui angka kartu statistik
+        document.getElementById("stat-total").textContent = listStudent.length;
+        document.getElementById("stat-belum").textContent = hitungBelum;
+        document.getElementById("stat-sedang").textContent = hitungSedang;
+        document.getElementById("stat-selesai").textContent = hitungSelesai;
+        document.getElementById("stat-pelanggaran").textContent =
+          hitungPelanggaran;
+
+        // Perbarui dropdown pilihan kelas tanpa menghilangkan pilihan aktif
+        const selectKelas = document.getElementById("filter-kelas");
+        const kelasTerpilih = selectKelas.value;
+        const opsiKelas = Array.from(setKelas).sort();
+        selectKelas.innerHTML =
+          `<option value="SEMUA">Semua Kelas (${opsiKelas.length})</option>` +
+          opsiKelas
+            .map(
+              (k) =>
+                `<option value="${k}" ${k === kelasTerpilih ? "selected" : ""}>Kelas ${k}</option>`,
+            )
+            .join("");
+
+        renderTabel();
+
+        const jamSekarang = new Date().toLocaleTimeString("id-ID", {
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+        elSync.textContent = `Update: ${jamSekarang}`;
+      }
+
+      // =========================================================================
+      // 3. RENDER TABEL BERDASARKAN FILTER & PENCARIAN
+      // =========================================================================
+      function setFilterStatus(statusBaru) {
+        document.getElementById("filter-status").value = statusBaru;
+        renderTabel();
+      }
+
+      function renderTabel() {
+        const filterStatus = document.getElementById("filter-status").value;
+        const filterKelas = document.getElementById("filter-kelas").value;
+        const kataKunci = document
+          .getElementById("input-cari")
+          .value.trim()
+          .toLowerCase();
+
+        const hasilFilter = daftarGabungan.filter((item) => {
+          if (filterStatus !== "SEMUA" && item.kategori !== filterStatus) {
+            return false;
+          }
+          if (filterKelas !== "SEMUA" && item.kelas !== filterKelas) {
+            return false;
+          }
+          if (
+            kataKunci &&
+            !item.nomor_ujian.toLowerCase().includes(kataKunci) &&
+            !item.nama.toLowerCase().includes(kataKunci)
+          ) {
+            return false;
+          }
+          return true;
+        });
+
+        const tbody = document.getElementById("tbody-peserta");
+
+        if (hasilFilter.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="7" class="py-10 text-center text-slate-400 font-medium">
+                Tidak ada data peserta yang sesuai dengan filter saat ini.
+              </td>
+            </tr>`;
+          return;
+        }
+
+        tbody.innerHTML = hasilFilter
+          .map((item, idx) => {
+            let badgeHtml = "";
+            let aksiHtml = `<span class="text-slate-300">-</span>`;
+
+            if (item.kategori === "BELUM_MASUK") {
+              badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">Belum Masuk</span>`;
+            } else if (item.kategori === "SEDANG_UJIAN") {
+              badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">Sedang Ujian</span>`;
+              aksiHtml = `
+                <button
+                  onclick="resetAksesPeserta('${item.nomor_ujian}', '${item.nama.replace(/'/g, "\\'")}')"
+                  class="px-2.5 py-1 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg text-[11px] transition"
+                  title="Reset sesi jika perangkat siswa hang sebelum selesai"
+                >
+                  Reset Login
+                </button>`;
+            } else if (item.kategori === "SELESAI") {
+              badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">Ujian Selesai</span>`;
+            } else if (item.kategori === "PELANGGARAN") {
+              badgeHtml = `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-100 text-red-700">Pelanggaran</span>`;
+              aksiHtml = `
+                <button
+                  onclick="resetAksesPeserta('${item.nomor_ujian}', '${item.nama.replace(/'/g, "\\'")}')"
+                  class="px-3 py-1 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-[11px] shadow-sm transition"
+                >
+                  Buka Kunci / Reset
+                </button>`;
+            }
+
+            return `
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-3 px-4 text-slate-500 font-medium">${idx + 1}</td>
+                <td class="py-3 px-4 font-mono font-bold text-slate-800">${item.nomor_ujian}</td>
+                <td class="py-3 px-4 font-bold text-slate-900">${item.nama}</td>
+                <td class="py-3 px-4 text-slate-700 font-semibold">${item.kelas}</td>
+                <td class="py-3 px-4">${badgeHtml}</td>
+                <td class="py-3 px-4 text-slate-600">${item.keterangan}</td>
+                <td class="py-3 px-4 text-right">${aksiHtml}</td>
+              </tr>`;
+          })
+          .join("");
+      }
+
+      // =========================================================================
+      // 4. RESET / BUKA KUNCI PESERTA (MENGHAPUS DATA DARI KONFIRMASI_MASUK)
+      // =========================================================================
+      async function resetAksesPeserta(nomorUjian, namaPeserta) {
+        const yakin = confirm(
+          `Buka kunci / reset status login untuk:\n${namaPeserta} (${nomorUjian})?\n\nSetelah di-reset, peserta dapat login kembali untuk melanjutkan ujian.`,
+        );
+        if (!yakin) return;
+
+        const { error } = await db
+          .from("konfirmasi_masuk")
+          .delete()
+          .ilike("nomor_ujian", nomorUjian);
+
+        if (error) {
+          alert(
+            "Gagal mereset status peserta: " +
+              error.message +
+              "\n\nPastikan kebijakan DELETE (RLS) pada tabel konfirmasi_masuk sudah aktif di Supabase.",
+          );
+          return;
+        }
+
+        await muatDataMonitoring();
+      }
+
+      // =========================================================================
+      // 5. JALANKAN SAAT HALAMAN DIBUKA & AUTO-REFRESH SETIAP 5 DETIK
+      // =========================================================================
+      muatDataMonitoring();
+      autoRefreshTimer = setInterval(muatDataMonitoring, 5000);
+    </script>
+  </body>
+</html>

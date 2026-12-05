@@ -1,937 +1,172 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="id">
-  <head>
-    <meta charset="UTF-8" />
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
-    />
-    <title>CAT - SMPN 13 Kendari</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Memeriksa Koneksi</title>
+
     <style>
-      body {
-        user-select: none;
-        -webkit-user-select: none;
-        overscroll-behavior: none;
-      }
-    </style>
-  </head>
-  <body
-    class="bg-[#eef2f6] text-slate-800 font-sans min-h-screen flex flex-col"
-  >
-    <!-- =======================================================================
-       HALAMAN 1: LOGIN & KONFIRMASI IDENTITAS PESERTA
-       ======================================================================= -->
-    <div id="halaman-login" class="flex-1 flex items-center justify-center p-4">
-      <div
-        class="bg-white w-full max-w-[420px] rounded-2xl shadow-lg p-7 md:p-8 transition-all"
-      >
-        <!-- Logo & Judul Sekolah -->
-        <div class="text-center mb-6">
-          <img
-            id="logo-sekolah"
-            src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_Tut_Wuri_Handayani.png/240px-Logo_Tut_Wuri_Handayani.png"
-            alt="Logo Sekolah"
-            class="w-16 h-16 mx-auto mb-3 object-contain"
-          />
-          <h1
-            class="text-lg md:text-xl font-extrabold text-slate-900 tracking-tight leading-snug"
-          >
-            COMPUTER ASSISTED TEST<br />SMPN 13 KENDARI
-          </h1>
-          <p class="text-xs text-slate-500 mt-1">
-            Portal Asesmen Berbasis Digital
-          </p>
-        </div>
-
-        <!-- Banner Sukses Selesai Ujian -->
-        <div
-          id="banner-selesai"
-          class="hidden mb-4 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl leading-relaxed text-center"
-        ></div>
-
-        <!-- STEP 1A: Form Input Nomor Ujian -->
-        <div id="step-nomor-ujian">
-          <div class="mb-4">
-            <h2 class="text-lg font-bold text-slate-900">
-              Login Peserta Ujian
-            </h2>
-            <p class="text-xs text-slate-500">Masukkan Nomor Ujian Anda</p>
-          </div>
-
-          <form id="form-cek-nomor" class="space-y-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1.5"
-                >Nomor Ujian / NISN</label
-              >
-              <input
-                type="text"
-                id="input-nomor-ujian"
-                required
-                autocomplete="off"
-                placeholder="Contoh: U002"
-                class="w-full px-4 py-3 border border-slate-300 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#3b38d1] focus:border-transparent transition"
-              />
-            </div>
-
-            <div
-              id="pesan-error-login"
-              class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 p-3 rounded-xl leading-relaxed"
-            ></div>
-
-            <button
-              type="submit"
-              id="btn-cek-nomor"
-              class="w-full bg-[#3b38d1] hover:bg-[#2f2cb0] active:scale-[0.99] text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-md transition"
-            >
-              Masuk
-            </button>
-          </form>
-        </div>
-
-        <!-- STEP 1B: Konfirmasi Nama & Kelas -->
-        <div id="step-konfirmasi" class="hidden space-y-4">
-          <div class="border-t border-slate-100 pt-4">
-            <div class="flex items-center justify-between mb-2">
-              <h2 class="text-base font-bold text-slate-900">
-                Konfirmasi Data Peserta
-              </h2>
-              <span
-                class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-700 rounded-full"
-                >Data Ditemukan</span
-              >
-            </div>
-            <p class="text-xs text-slate-500 mb-3">
-              Pastikan Nama dan Kelas di bawah ini sudah benar sebelum memulai
-              ujian:
-            </p>
-
-            <div
-              class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3"
-            >
-              <div>
-                <span
-                  class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold"
-                  >Nomor Ujian</span
-                >
-                <span
-                  id="konf-nomor"
-                  class="text-sm font-mono font-bold text-slate-800"
-                  >-</span
-                >
-              </div>
-              <div>
-                <label
-                  class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1"
-                  >Nama Peserta (Otomatis ke Form)</label
-                >
-                <input
-                  type="text"
-                  id="konf-nama"
-                  readonly
-                  class="w-full bg-white px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-900 focus:outline-none"
-                />
-              </div>
-              <div>
-                <label
-                  class="block text-[11px] uppercase tracking-wider text-slate-400 font-semibold mb-1"
-                  >Kelas</label
-                >
-                <input
-                  type="text"
-                  id="konf-kelas"
-                  readonly
-                  class="w-full bg-white px-3 py-2 border border-slate-200 rounded-lg text-sm font-bold text-slate-900 focus:outline-none"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div
-            class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] text-amber-800 leading-relaxed"
-          >
-            <strong>Mode Pengawasan Ketat Aktif:</strong> Dilarang berpindah
-            tab, membuka aplikasi mengambang, split-screen, atau keluar dari
-            layar ujian. Pelanggaran otomatis mengunci ujian.
-          </div>
-
-          <div
-            id="pesan-error-konfirmasi"
-            class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 p-3 rounded-xl"
-          ></div>
-
-          <div class="flex gap-2.5 pt-1">
-            <button
-              type="button"
-              onclick="kembaliKeLogin()"
-              class="w-1/3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold py-3 px-3 rounded-xl text-xs transition"
-            >
-              Ganti Nomor
-            </button>
-            <button
-              type="button"
-              id="btn-mulai-ujian"
-              onclick="mulaiUjian()"
-              class="w-2/3 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 px-4 rounded-xl text-sm shadow-md transition"
-            >
-              Konfirmasi & Mulai
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- =======================================================================
-       HALAMAN 2: WORKSPACE GOOGLE FORM UJIAN (FULLSCREEN WEBVIEW)
-       ======================================================================= -->
-    <div
-      id="halaman-ujian"
-      class="hidden flex-col h-screen w-screen overflow-hidden relative"
-    >
-      <!-- Header Bar Biru -->
-      <header
-        class="bg-[#3867b8] text-white px-3 md:px-4 py-2.5 shadow-md flex items-center justify-between gap-2 shrink-0 z-20"
-      >
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div
-            class="w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/15 flex items-center justify-center shrink-0"
-          >
-            <svg
-              class="w-4 h-4 md:w-5 md:h-5 text-white"
-              fill="currentColor"
-              viewBox="0 0 20 20"
-            >
-              <path
-                fill-rule="evenodd"
-                d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
-                clip-rule="evenodd"
-              ></path>
-            </svg>
-          </div>
-          <div class="truncate">
-            <div
-              id="header-nama"
-              class="font-bold text-xs md:text-base leading-tight truncate"
-            >
-              Nama Peserta
-            </div>
-            <div
-              id="header-kelas"
-              class="text-[11px] md:text-xs text-blue-100 leading-tight truncate"
-            >
-              Kelas
-            </div>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2.5 md:gap-4 shrink-0">
-          <div
-            id="timer-ujian"
-            class="font-mono font-extrabold text-base md:text-xl text-[#fde047] tracking-wider"
-          >
-            45:00
-          </div>
-          <button
-            type="button"
-            onclick="bukaModalSubmit()"
-            class="bg-[#e86c1f] hover:bg-[#d45d14] active:scale-95 text-white font-semibold text-xs md:text-sm px-3.5 md:px-4 py-2 rounded-lg shadow transition"
-          >
-            Sudah Submit
-          </button>
-        </div>
-      </header>
-
-      <!-- Modal Konfirmasi Selesai Ujian -->
-      <div
-        id="modal-konfirmasi-submit"
-        class="hidden absolute inset-0 bg-slate-900/80 z-40 flex items-center justify-center p-4"
-      >
-        <div
-          class="bg-white max-w-sm w-full rounded-2xl p-6 shadow-2xl space-y-4"
-        >
-          <h3 class="text-lg font-extrabold text-slate-900">
-            Konfirmasi Selesai Ujian
-          </h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Pastikan Anda sudah menekan tombol
-            <strong>KIRIM (Submit)</strong> di dalam formulir ujian sebelum
-            mengakhiri sesi ini. Setelah diklik, Anda tidak dapat masuk kembali.
-          </p>
-
-          <div
-            id="pesan-error-submit"
-            class="hidden text-xs font-medium text-red-700 bg-red-50 border border-red-200 p-2.5 rounded-xl"
-          ></div>
-
-          <div class="flex gap-2.5 pt-1">
-            <button
-              type="button"
-              id="btn-batal-submit"
-              onclick="tutupModalSubmit()"
-              class="w-1/2 py-2.5 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-xl transition"
-            >
-              Kembali ke Soal
-            </button>
-            <button
-              type="button"
-              id="btn-proses-submit"
-              onclick="eksekusiSelesaiUjian()"
-              class="w-1/2 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow transition"
-            >
-              Ya, Sudah Submit
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Overlay Kunci Layar Jika Terjadi Pelanggaran -->
-      <div
-        id="layar-terkunci-pelanggaran"
-        class="hidden absolute inset-0 bg-slate-900/95 z-50 flex items-center justify-center p-6 text-center"
-      >
-        <div
-          class="bg-white max-w-md w-full rounded-2xl p-6 shadow-2xl space-y-4"
-        >
-          <div
-            class="w-14 h-14 bg-red-100 text-red-600 rounded-full flex items-center justify-center mx-auto"
-          >
-            <svg
-              class="w-8 h-8"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-              ></path>
-            </svg>
-          </div>
-          <h2 class="text-xl font-extrabold text-red-600">
-            UJIAN TERKUNCI (PELANGGARAN)
-          </h2>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            Sistem mendeteksi aktivitas mencurigakan (pindah layar / keluar
-            fokus ujian):<br />
-            <span
-              id="alasan-pelanggaran-layar"
-              class="font-bold text-red-700 text-xs block mt-1"
-              >-</span
-            >
-          </p>
-          <p class="text-xs text-slate-400">
-            Status Anda telah dicatat sebagai <strong>Pelanggaran</strong>.
-            Silakan melapor kepada Pengawas Ujian untuk membuka kunci akses.
-          </p>
-          <button
-            onclick="window.location.reload()"
-            class="w-full py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold rounded-xl transition"
-          >
-            Kembali ke Halaman Awal
-          </button>
-        </div>
-      </div>
-
-      <!-- Container Iframe Google Form -->
-      <main class="flex-1 bg-white relative w-full h-full">
-        <iframe
-          id="iframe-gform"
-          src=""
-          class="w-full h-full border-0"
-          allowfullscreen
-        >
-          Memuat soal ujian...
-        </iframe>
-      </main>
-    </div>
-    <script>
-      // =========================================================================
-      // 1. KONFIGURASI SUPABASE & GOOGLE FORM
-      // =========================================================================
-      const SUPABASE_URL = "https://rjcxitxlfjqhvllonkwj.supabase.co";
-      const SUPABASE_KEY = "sb_publishable_kJlgr6c_l7V-dnEdYZ8r7A_kuurmKe-";
-
-      const GFORM_BASE_URL =
-        "https://docs.google.com/forms/d/e/1FAIpQLScfm1cTYhHBv5YW4z3gTXmjLfEsiiIUds-DYIovC95q0LKEzQ/viewform";
-      const ENTRY_ID_NAMA = "entry.1399241634";
-      const ENTRY_ID_KELAS = "entry.1405678723";
-      const DURASI_MENIT = 45;
-
-      // =========================================================================
-      // INISIALISASI VARIABEL
-      // =========================================================================
-      const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      let siswaAktif = null;
-      let ujianSedangBerlangsung = false;
-      let sedangProsesSelesai = false;
-      let pelanggaranTercatat = false;
-      let timerInterval = null;
-      let sensorFocusInterval = null;
-      let ukuranLayarAwal = { width: 0, height: 0 };
-      let waktuMulaiSensor = 0;
-      let wakeLockSentinel = null;
-
-      function tampilkanNotifInline(elementId, pesanHtml) {
-        const box = document.getElementById(elementId);
-        if (!box) return;
-        box.innerHTML = pesanHtml;
-        box.classList.remove("hidden");
-      }
-
-      function sembunyikanNotifInline(elementId) {
-        const box = document.getElementById(elementId);
-        if (!box) return;
-        box.innerHTML = "";
-        box.classList.add("hidden");
-      }
-
-      // =========================================================================
-      // FUNGSI SCREEN WAKE LOCK (MENJAGA LAYAR TETAP ON DI ANDROID & SAFARI iOS)
-      // =========================================================================
-      async function aktifkanAntiSleepLayar() {
-        try {
-          if ("wakeLock" in navigator) {
-            wakeLockSentinel = await navigator.wakeLock.request("screen");
-          }
-        } catch (err) {
-          console.warn("Wake Lock tidak aktif:", err.message);
+        * {
+            box-sizing: border-box;
         }
-      }
 
-      async function matikanAntiSleepLayar() {
-        try {
-          if (wakeLockSentinel !== null) {
-            await wakeLockSentinel.release();
-            wakeLockSentinel = null;
-          }
-        } catch (err) {}
-      }
-
-      function aktifkanLayarPenuh() {
-        const elem = document.documentElement;
-        if (elem.requestFullscreen) {
-          elem.requestFullscreen().catch(() => {});
-        } else if (elem.webkitRequestFullscreen) {
-          elem.webkitRequestFullscreen();
-        } else if (elem.msRequestFullscreen) {
-          elem.msRequestFullscreen();
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+            color: #333;
         }
-      }
 
-      function keluarLayarPenuh() {
-        if (document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
+        .container {
+            width: 90%;
+            max-width: 420px;
+            padding: 35px 25px;
+            background: white;
+            border-radius: 14px;
+            text-align: center;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.08);
         }
-      }
 
-      // =========================================================================
-      // 2. CEK NOMOR UJIAN & VALIDASI APAKAH SUDAH ADA DI KONFIRMASI_MASUK
-      // =========================================================================
-      document
-        .getElementById("form-cek-nomor")
-        .addEventListener("submit", async (e) => {
-          e.preventDefault();
+        .icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
 
-          const inputNomor = document
-            .getElementById("input-nomor-ujian")
-            .value.trim();
-          const btnCek = document.getElementById("btn-cek-nomor");
+        h2 {
+            margin: 0 0 12px;
+            font-size: 22px;
+        }
 
-          if (!inputNomor) return;
+        p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #666;
+        }
 
-          btnCek.disabled = true;
-          btnCek.textContent = "Memeriksa data...";
-          sembunyikanNotifInline("pesan-error-login");
-          sembunyikanNotifInline("banner-selesai");
+        .error {
+            color: #dc3545;
+        }
 
-          const { data: dataSiswa, error: errSiswa } = await db
-            .from("student")
-            .select("nomor_ujian, nama, kelas")
-            .ilike("nomor_ujian", inputNomor)
-            .maybeSingle();
+        .code {
+            display: inline-block;
+            padding: 10px 18px;
+            margin-top: 10px;
+            background: #fff0f0;
+            color: #dc3545;
+            border-radius: 7px;
+            font-weight: bold;
+            font-family: monospace;
+        }
 
-          if (errSiswa) {
-            btnCek.disabled = false;
-            btnCek.textContent = "Masuk";
-            tampilkanNotifInline(
-              "pesan-error-login",
-              "Gagal terhubung ke server: " + errSiswa.message,
-            );
-            return;
-          }
+        .loading {
+            width: 35px;
+            height: 35px;
+            margin: 20px auto;
+            border: 4px solid #ddd;
+            border-top-color: #007bff;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
 
-          if (!dataSiswa) {
-            btnCek.disabled = false;
-            btnCek.textContent = "Masuk";
-            tampilkanNotifInline(
-              "pesan-error-login",
-              `Nomor Ujian <strong>${inputNomor}</strong> tidak ditemukan. Periksa kembali kartu ujian Anda.`,
-            );
-            return;
-          }
-
-          const nomorBersih = dataSiswa.nomor_ujian.toString().trim();
-
-          const { data: dataKonfirmasi, error: errKonf } = await db
-            .from("konfirmasi_masuk")
-            .select("nomor_ujian, status_masuk, status_keluar")
-            .ilike("nomor_ujian", nomorBersih)
-            .maybeSingle();
-
-          btnCek.disabled = false;
-          btnCek.textContent = "Masuk";
-
-          if (errKonf) {
-            tampilkanNotifInline(
-              "pesan-error-login",
-              "Gagal memeriksa status ujian: " + errKonf.message,
-            );
-            return;
-          }
-
-          if (dataKonfirmasi) {
-            const stMasuk = (dataKonfirmasi.status_masuk || "").trim();
-            const stKeluar = (dataKonfirmasi.status_keluar || "").trim();
-            let alasanBlokir = "";
-
-            if (stKeluar === "Pelanggaran") {
-              alasanBlokir = `<strong>Akses Ditolak (Pelanggaran):</strong> Peserta <strong>${dataSiswa.nama}</strong> terkunci karena melakukan pelanggaran keluar aplikasi. Hubungi pengawas untuk reset.`;
-            } else if (
-              stMasuk === "Ujian Selesai" ||
-              stMasuk === "Sudah Selesai" ||
-              stMasuk === "Selesai" ||
-              stKeluar === "Sudah Keluar" ||
-              stKeluar === "Sudah Selesai" ||
-              stKeluar === "Ujian Selesai"
-            ) {
-              alasanBlokir = `<strong>Ujian Sudah Selesai:</strong> Peserta <strong>${dataSiswa.nama}</strong> telah menyelesaikan dan mengirim ujian ini.`;
-            } else {
-              alasanBlokir = `<strong>Akses Ditolak:</strong> Nomor ujian <strong>${nomorBersih}</strong> (${dataSiswa.nama}) sudah tercatat masuk ujian sebelumnya.`;
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
             }
-            tampilkanNotifInline("pesan-error-login", alasanBlokir);
-            return;
-          }
-
-          siswaAktif = {
-            nomor_ujian: nomorBersih,
-            nama: dataSiswa.nama.toString().trim(),
-            kelas: dataSiswa.kelas.toString().trim(),
-          };
-
-          document.getElementById("konf-nomor").textContent =
-            siswaAktif.nomor_ujian;
-          document.getElementById("konf-nama").value = siswaAktif.nama;
-          document.getElementById("konf-kelas").value = siswaAktif.kelas;
-
-          document.getElementById("step-nomor-ujian").classList.add("hidden");
-          document.getElementById("step-konfirmasi").classList.remove("hidden");
-        });
-
-      function kembaliKeLogin() {
-        siswaAktif = null;
-        sembunyikanNotifInline("pesan-error-konfirmasi");
-        document.getElementById("step-konfirmasi").classList.add("hidden");
-        document.getElementById("step-nomor-ujian").classList.remove("hidden");
-        document.getElementById("input-nomor-ujian").focus();
-      }
-
-      // =========================================================================
-      // 3. KLIK "KONFIRMASI & MULAI" -> ISI STATUS_MASUK & BUKA GOOGLE FORM
-      // =========================================================================
-      async function mulaiUjian() {
-        if (!siswaAktif) return;
-
-        const btnMulai = document.getElementById("btn-mulai-ujian");
-        btnMulai.disabled = true;
-        btnMulai.textContent = "Menyiapkan Soal...";
-        sembunyikanNotifInline("pesan-error-konfirmasi");
-
-        const { error } = await db.from("konfirmasi_masuk").insert({
-          nomor_ujian: siswaAktif.nomor_ujian,
-          nama: siswaAktif.nama,
-          kelas: siswaAktif.kelas,
-          status_masuk: "Sudah Masuk",
-          status_keluar: "Belum Keluar",
-          waktu_masuk: new Date().toISOString(),
-        });
-
-        if (error) {
-          btnMulai.disabled = false;
-          btnMulai.textContent = "Konfirmasi & Mulai";
-          if (error.code === "23505") {
-            tampilkanNotifInline(
-              "pesan-error-konfirmasi",
-              "Nomor ujian ini baru saja digunakan masuk di perangkat lain.",
-            );
-          } else {
-            tampilkanNotifInline(
-              "pesan-error-konfirmasi",
-              "Gagal mencatat kehadiran: " + error.message,
-            );
-          }
-          return;
         }
 
-        const urlGform = new URL(GFORM_BASE_URL);
-        urlGform.searchParams.set("embedded", "true");
-        urlGform.searchParams.set("usp", "pp_url");
-        if (ENTRY_ID_NAMA)
-          urlGform.searchParams.set(ENTRY_ID_NAMA, siswaAktif.nama);
-        if (ENTRY_ID_KELAS)
-          urlGform.searchParams.set(ENTRY_ID_KELAS, siswaAktif.kelas);
-
-        document.getElementById("header-nama").textContent = siswaAktif.nama;
-        document.getElementById("header-kelas").textContent = siswaAktif.kelas;
-        document.getElementById("iframe-gform").src = urlGform.toString();
-
-        document.getElementById("halaman-login").classList.add("hidden");
-        document.getElementById("halaman-ujian").classList.remove("hidden");
-        document.getElementById("halaman-ujian").classList.add("flex");
-
-        // Aktifkan fullscreen, Wake Lock (anti-sleep layar), & rekam ukuran layar awal
-        aktifkanLayarPenuh();
-        aktifkanAntiSleepLayar();
-
-        ujianSedangBerlangsung = true;
-        sedangProsesSelesai = false;
-        pelanggaranTercatat = false;
-        waktuMulaiSensor = Date.now() + 1500;
-
-        setTimeout(() => {
-          ukuranLayarAwal = {
-            width: window.innerWidth,
-            height: window.innerHeight,
-          };
-        }, 1200);
-
-        mulaiSensorPengawasan();
-        mulaiTimer(DURASI_MENIT * 60);
-      }
-      // =========================================================================
-      // 4. TIMER MUNDUR UJIAN
-      // =========================================================================
-      function mulaiTimer(totalDetik) {
-        let sisaDetik = totalDetik;
-        const elTimer = document.getElementById("timer-ujian");
-
-        timerInterval = setInterval(() => {
-          const menit = Math.floor(sisaDetik / 60);
-          const detik = sisaDetik % 60;
-          elTimer.textContent = `${String(menit).padStart(2, "0")}:${String(detik).padStart(2, "0")}`;
-
-          if (sisaDetik <= 300) {
-            elTimer.classList.replace("text-[#fde047]", "text-red-300");
-          }
-
-          if (sisaDetik <= 0) {
-            clearInterval(timerInterval);
-            eksekusiSelesaiUjian(true);
-            return;
-          }
-          sisaDetik--;
-        }, 1000);
-      }
-
-      // =========================================================================
-      // 5. SENSOR ANTI-CURANG SUPER SENSITIF (TAB, BLUR, SPLIT-SCREEN, DLL)
-      // =========================================================================
-      function bolehProsesSensor() {
-        return (
-          ujianSedangBerlangsung &&
-          !sedangProsesSelesai &&
-          !pelanggaranTercatat &&
-          siswaAktif !== null &&
-          Date.now() >= waktuMulaiSensor
-        );
-      }
-
-      function mulaiSensorPengawasan() {
-        hentikanSensorPengawasan();
-
-        // Sensor aktif periodik setiap 250ms untuk menangkap kehilangan fokus
-        // (termasuk saat membuka jendela mengambang / floating app / AI assistant)
-        sensorFocusInterval = setInterval(() => {
-          if (!bolehProsesSensor()) return;
-
-          if (document.hidden) {
-            prosesPelanggaran("Berpindah tab atau meminimalkan aplikasi ujian");
-            return;
-          }
-
-          if (!document.hasFocus()) {
-            prosesPelanggaran(
-              "Kehilangan fokus layar (membuka aplikasi lain / jendela mengambang)",
-            );
-          }
-        }, 250);
-      }
-
-      function hentikanSensorPengawasan() {
-        if (sensorFocusInterval) {
-          clearInterval(sensorFocusInterval);
-          sensorFocusInterval = null;
-        }
-      }
-
-      // A. Deteksi pindah tab / minimize & minta ulang Wake Lock jika kembali visible
-      document.addEventListener("visibilitychange", () => {
-        if (document.hidden && bolehProsesSensor()) {
-          prosesPelanggaran("Berpindah tab atau keluar dari halaman ujian");
-        } else if (
-          document.visibilityState === "visible" &&
-          ujianSedangBerlangsung &&
-          !pelanggaranTercatat
-        ) {
-          aktifkanAntiSleepLayar();
-        }
-      });
-
-      // B. Deteksi window.blur (Klik luar browser, Alt+Tab, membuka floating window)
-      window.addEventListener("blur", () => {
-        if (!bolehProsesSensor()) return;
-
-        setTimeout(() => {
-          if (!bolehProsesSensor()) return;
-          const aktif = document.activeElement;
-          const iframeGform = document.getElementById("iframe-gform");
-
-          if (aktif !== iframeGform && !document.hasFocus()) {
-            prosesPelanggaran(
-              "Keluar fokus jendela ujian (Alt+Tab / aplikasi mengambang)",
-            );
-          }
-        }, 60);
-      });
-
-      // C. Deteksi pagehide / freeze (Menekan tombol Home / Recent Apps di HP)
-      window.addEventListener("pagehide", () => {
-        if (bolehProsesSensor()) {
-          prosesPelanggaran("Menutup atau meninggalkan layar aplikasi ujian");
-        }
-      });
-
-      document.addEventListener("freeze", () => {
-        if (bolehProsesSensor()) {
-          prosesPelanggaran(
-            "Aplikasi ujian dibekukan / beralih ke aplikasi lain",
-          );
-        }
-      });
-
-      // D. Deteksi Split-Screen / Resize layar mendadak
-      window.addEventListener("resize", () => {
-        if (!bolehProsesSensor() || ukuranLayarAwal.width === 0) return;
-
-        const selisihLebar = Math.abs(
-          window.innerWidth - ukuranLayarAwal.width,
-        );
-
-        if (
-          selisihLebar > 120 ||
-          window.innerHeight < ukuranLayarAwal.height * 0.52
-        ) {
-          prosesPelanggaran(
-            "Mengubah ukuran layar / mengaktifkan mode Split-Screen",
-          );
-        }
-      });
-
-      // E. Deteksi keluar dari mode Fullscreen (Esc / swipe keluar layar penuh)
-      document.addEventListener("fullscreenchange", () => {
-        if (!document.fullscreenElement && bolehProsesSensor()) {
-          prosesPelanggaran("Keluar dari mode layar penuh (Fullscreen)");
-        }
-      });
-
-      // F. Blokir klik kanan, copy-paste, dan shortcut curang (F12, Ctrl+C/V/U/I, Alt)
-      document.addEventListener("contextmenu", (e) => {
-        if (ujianSedangBerlangsung) e.preventDefault();
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (!bolehProsesSensor()) return;
-
-        const tombolTerlarang =
-          e.key === "F12" ||
-          e.key === "PrintScreen" ||
-          e.altKey ||
-          ((e.ctrlKey || e.metaKey) &&
-            [
-              "c",
-              "v",
-              "x",
-              "u",
-              "s",
-              "p",
-              "a",
-              "i",
-              "j",
-              "t",
-              "n",
-              "w",
-            ].includes(e.key.toLowerCase()));
-
-        if (tombolTerlarang) {
-          e.preventDefault();
-          prosesPelanggaran(
-            `Menekan tombol terlarang (${e.altKey ? "Alt" : e.ctrlKey ? "Ctrl+" : ""}${e.key})`,
-          );
-        }
-      });
-
-      // =========================================================================
-      // 6. EKSEKUSI PELANGGARAN -> HAPUS LOG LAMA, SIMPAN TERBARU, & KUNCI LAYAR
-      // =========================================================================
-      async function prosesPelanggaran(keterangan) {
-        if (pelanggaranTercatat || !siswaAktif) return;
-        pelanggaranTercatat = true;
-        ujianSedangBerlangsung = false;
-
-        hentikanSensorPengawasan();
-        clearInterval(timerInterval);
-        matikanAntiSleepLayar();
-
-        const elAlasan = document.getElementById("alasan-pelanggaran-layar");
-        if (elAlasan) elAlasan.textContent = keterangan;
-
-        document
-          .getElementById("layar-terkunci-pelanggaran")
-          .classList.remove("hidden");
-
-        // 1. Hapus riwayat pelanggaran sebelumnya untuk nomor_ujian ini agar tidak dobel
-        await db
-          .from("log_pelanggaran")
-          .delete()
-          .ilike("nomor_ujian", siswaAktif.nomor_ujian);
-
-        // 2. Masukkan catatan pelanggaran paling terakhir
-        await db.from("log_pelanggaran").insert({
-          nomor_ujian: siswaAktif.nomor_ujian,
-          nama: siswaAktif.nama,
-          status_pelanggaran: keterangan,
-        });
-
-        // 3. Ubah status_keluar di konfirmasi_masuk menjadi 'Pelanggaran'
-        await db
-          .from("konfirmasi_masuk")
-          .update({
-            status_keluar: "Pelanggaran",
-            waktu_keluar: new Date().toISOString(),
-          })
-          .ilike("nomor_ujian", siswaAktif.nomor_ujian);
-      }
-
-      // =========================================================================
-      // 7. MODAL & PROSES "SUDAH SUBMIT" -> UPDATE STATUS_MASUK & STATUS_KELUAR
-      // =========================================================================
-      function bukaModalSubmit() {
-        sembunyikanNotifInline("pesan-error-submit");
-        document
-          .getElementById("modal-konfirmasi-submit")
-          .classList.remove("hidden");
-      }
-
-      function tutupModalSubmit() {
-        if (sedangProsesSelesai) return;
-        sembunyikanNotifInline("pesan-error-submit");
-        document
-          .getElementById("modal-konfirmasi-submit")
-          .classList.add("hidden");
-      }
-
-      async function eksekusiSelesaiUjian(otomatisWaktuHabis = false) {
-        if (!siswaAktif || sedangProsesSelesai) return;
-
-        sedangProsesSelesai = true;
-        ujianSedangBerlangsung = false;
-        hentikanSensorPengawasan();
-        clearInterval(timerInterval);
-        keluarLayarPenuh();
-        matikanAntiSleepLayar();
-
-        const btnProses = document.getElementById("btn-proses-submit");
-        const btnBatal = document.getElementById("btn-batal-submit");
-        if (btnProses) {
-          btnProses.disabled = true;
-          btnProses.textContent = "Menyimpan Status...";
-        }
-        if (btnBatal) btnBatal.disabled = true;
-        sembunyikanNotifInline("pesan-error-submit");
-
-        const { data: updatedRows, error } = await db
-          .from("konfirmasi_masuk")
-          .update({
-            status_masuk: "Ujian Selesai",
-            status_keluar: "Sudah Keluar",
-            waktu_keluar: new Date().toISOString(),
-          })
-          .ilike("nomor_ujian", siswaAktif.nomor_ujian)
-          .select();
-
-        if (error) {
-          sedangProsesSelesai = false;
-          ujianSedangBerlangsung = true;
-          mulaiSensorPengawasan();
-          aktifkanAntiSleepLayar();
-          if (btnProses) {
-            btnProses.disabled = false;
-            btnProses.textContent = "Ya, Sudah Submit";
-          }
-          if (btnBatal) btnBatal.disabled = false;
-          tampilkanNotifInline(
-            "pesan-error-submit",
-            "Gagal menyimpan status selesai: " + error.message,
-          );
-          return;
+        button {
+            padding: 11px 22px;
+            border: none;
+            border-radius: 7px;
+            background: #007bff;
+            color: white;
+            cursor: pointer;
+            margin-top: 15px;
         }
 
-        if (!updatedRows || updatedRows.length === 0) {
-          sedangProsesSelesai = false;
-          ujianSedangBerlangsung = true;
-          mulaiSensorPengawasan();
-          aktifkanAntiSleepLayar();
-          if (btnProses) {
-            btnProses.disabled = false;
-            btnProses.textContent = "Ya, Sudah Submit";
-          }
-          if (btnBatal) btnBatal.disabled = false;
-          tampilkanNotifInline(
-            "pesan-error-submit",
-            "Perubahan status ditolak database. Pastikan izin UPDATE (RLS) pada tabel konfirmasi_masuk sudah aktif.",
-          );
-          return;
+        button:hover {
+            background: #0056b3;
         }
 
-        const namaSelesai = siswaAktif.nama;
-        siswaAktif = null;
-
-        document
-          .getElementById("modal-konfirmasi-submit")
-          .classList.add("hidden");
-        document.getElementById("halaman-ujian").classList.add("hidden");
-        document.getElementById("halaman-ujian").classList.remove("flex");
-        document.getElementById("iframe-gform").src = "";
-
-        if (btnProses) {
-          btnProses.disabled = false;
-          btnProses.textContent = "Ya, Sudah Submit";
+        #errorPage {
+            display: none;
         }
-        if (btnBatal) btnBatal.disabled = false;
+    </style>
+</head>
 
-        document.getElementById("step-konfirmasi").classList.add("hidden");
-        document.getElementById("step-nomor-ujian").classList.remove("hidden");
-        document.getElementById("input-nomor-ujian").value = "";
-        document.getElementById("halaman-login").classList.remove("hidden");
+<body>
 
-        const pesanSukses = otomatisWaktuHabis
-          ? `<strong>Waktu Ujian Habis!</strong> Terima kasih <strong>${namaSelesai}</strong>, status ujian Anda telah tercatat <strong>Ujian Selesai</strong> (Sudah Keluar).`
-          : `<strong>Ujian Selesai!</strong> Terima kasih <strong>${namaSelesai}</strong>, status Anda telah tercatat <strong>Sudah Keluar</strong> dan jawaban telah diakhiri.`;
+    <div class="container" id="loadingPage">
+        <div class="icon">🌐</div>
+        <h2>Memeriksa Koneksi</h2>
+        <p>Mohon tunggu, sistem sedang memeriksa koneksi internet Anda.</p>
+        <div class="loading"></div>
+    </div>
 
-        tampilkanNotifInline("banner-selesai", pesanSukses);
-      }
+    <div class="container" id="errorPage">
+        <div class="icon">⚠️</div>
+        <h2 class="error">Koneksi Gagal!</h2>
+        <p>
+            Sistem tidak dapat terhubung ke internet.
+            Silakan periksa koneksi Anda dan coba kembali.
+        </p>
+
+        <div class="code">ERROR 503 - NETWORK UNAVAILABLE</div>
+
+        <br>
+        <button onclick="checkConnection()">Coba Lagi</button>
+    </div>
+
+    <script>
+        // URL tujuan disimpan di dalam JavaScript
+        const destinationURL = "https://contoh.com";
+
+        // Memeriksa koneksi internet
+        async function checkConnection() {
+
+            document.getElementById("loadingPage").style.display = "block";
+            document.getElementById("errorPage").style.display = "none";
+
+            try {
+                // Pemeriksaan koneksi ke server internet
+                const controller = new AbortController();
+
+                const timeout = setTimeout(() => {
+                    controller.abort();
+                }, 5000);
+
+                const response = await fetch(
+                    "https://www.google.com/generate_204?t=" + Date.now(),
+                    {
+                        method: "GET",
+                        mode: "no-cors",
+                        cache: "no-store",
+                        signal: controller.signal
+                    }
+                );
+
+                clearTimeout(timeout);
+
+                // Jika request berhasil dikirim, lanjutkan
+                window.location.replace(destinationURL);
+
+            } catch (error) {
+
+                // Jika tidak ada koneksi atau request gagal
+                document.getElementById("loadingPage").style.display = "none";
+                document.getElementById("errorPage").style.display = "block";
+
+            }
+        }
+
+        // Jalankan otomatis saat halaman dibuka
+        window.addEventListener("load", checkConnection);
     </script>
-  </body>
+
+</body>
 </html>
